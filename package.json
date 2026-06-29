@@ -1,0 +1,18 @@
+{
+  "name": "mermaid-simple-validator",
+  "version": "1.0.1",
+  "description": "Validate mermaid syntax in Markdown files — no browser required",
+  "license": "MIT",
+  "author": "lamnguyenx",
+  "repository": "lamnguyenx/mermaid-simple-validator",
+  "type": "module",
+  "bin": {
+    "mermaid-simple-validate": "./mermaid-validate.mjs"
+  },
+  "dependencies": {
+    "jsdom": "*",
+    "mermaid": "*"
+  },
+  "keywords": ["mermaid", "validate", "lint", "syntax", "cli"],
+  "files": ["mermaid-validate.mjs"]
+}

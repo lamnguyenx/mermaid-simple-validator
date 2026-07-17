@@ -1,7 +1,7 @@
 {
   "name": "mermaid-simple-validator",
-  "version": "1.0.1",
-  "description": "Validate mermaid syntax in Markdown files — no browser required",
+  "version": "1.1.0",
+  "description": "Validate mermaid syntax in .md and .mermaid files — no browser required",
   "license": "MIT",
   "author": "lamnguyenx",
   "repository": "lamnguyenx/mermaid-simple-validator",

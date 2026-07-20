@@ -95,9 +95,11 @@ function collectFiles(rootPath, followSymlinks) {
 }
 
 function formatRange(startLine, endLine) {
-  return startLine === endLine
-    ? `line ${startLine}`
-    : `lines ${startLine}-${endLine}`;
+  return `${startLine}:1-${endLine}.999`;
+}
+
+function red(text, stream) {
+  return stream.isTTY ? `\x1b[31m${text}\x1b[0m` : text;
 }
 
 async function validateBlock(b) {
@@ -150,8 +152,12 @@ Examples:
 
 const absPath = resolve(targetPath);
 
-// Resolve mermaid **before** creating the JSDOM so the error points users to
-// the real problem when mermaid is not installed.
+// Create JSDOM before importing mermaid — mermaid's module-level code
+// initializes DOMPurify and needs window to be available at import time.
+const dom = new JSDOM('<!DOCTYPE html><html><body></body></html>');
+globalThis.window = dom.window;
+globalThis.document = dom.window.document;
+
 let mermaid;
 try {
   const _r = createRequire(join(dirname(fileURLToPath(import.meta.url)), 'x.js'));
@@ -161,9 +167,6 @@ try {
   process.exit(2);
 }
 
-const dom = new JSDOM('<!DOCTYPE html><html><body></body></html>');
-globalThis.window = dom.window;
-globalThis.document = dom.window.document;
 mermaid.initialize({ startOnLoad: false, securityLevel: 'loose' });
 
 const files = collectFiles(absPath, followSymlinks);
@@ -178,6 +181,7 @@ if (files.length === 0) {
 
 let totalBlocks = 0;
 let errors = 0;
+let first = true;
 
 for (const file of files) {
   const content = readFileSync(file, 'utf8');
@@ -196,25 +200,31 @@ for (const file of files) {
   if (blocks.length === 0) continue;
 
   const displayPath = relative('.', file) || file;
-  console.log(`${displayPath}:`);
 
-  for (const [i, b] of blocks.entries()) {
+  for (const b of blocks) {
     totalBlocks++;
     const result = await validateBlock(b);
     const range = formatRange(b.startLine, b.endLine);
-    if (result.ok) {
-      console.log(`  block ${i + 1} (${range}): valid (${result.diagramType})`);
-    } else {
-      errors++;
-      console.error(`  block ${i + 1} (${range}): INVALID`);
-      const lines = result.message.split('\n');
-      for (const line of lines) {
-        console.error(`    ${line}`);
-      }
+
+    if (result.ok) continue;
+
+    errors++;
+    if (!first) {
+      console.error('----------');
+    }
+    first = false;
+
+    const msgLines = result.message.split('\n');
+    // Map mermaid internal line numbers to markdown file line numbers
+    const mapped = msgLines[0].replace(
+      /^Parse error on line (\d+)/,
+      (_, n) => `Parse error on line ${b.startLine + Number(n) - 1}`,
+    );
+    console.error(`${red(`${displayPath}:${range}`, process.stderr)}: ${mapped}`);
+    for (let j = 1; j < msgLines.length; j++) {
+      console.error(`  ${msgLines[j]}`);
     }
   }
-
-  console.log();
 }
 
 if (errors > 0) {

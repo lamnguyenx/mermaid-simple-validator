@@ -1,6 +1,6 @@
 {
   "name": "mermaid-simple-validator",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Validate mermaid syntax in .md and .mermaid files — no browser required",
   "license": "MIT",
   "author": "lamnguyenx",
@@ -13,6 +13,14 @@
     "jsdom": "*",
     "mermaid": "*"
   },
-  "keywords": ["mermaid", "validate", "lint", "syntax", "cli"],
-  "files": ["mermaid-validate.mjs"]
+  "keywords": [
+    "mermaid",
+    "validate",
+    "lint",
+    "syntax",
+    "cli"
+  ],
+  "files": [
+    "mermaid-validate.mjs"
+  ]
 }
